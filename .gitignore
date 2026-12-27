@@ -1,0 +1,17 @@
+/.worktrees/
+/.local/
+.gradle/
+.idea/
+**/build/
+**/out/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+*.pem
+*.key
+.env*
+*.log
+*.pcap*
+.DS_Store

@@ -1,0 +1,25 @@
+name: Bug report
+description: Describe a reproducible failure
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Omit addresses, keys, raw BLE data and identifiable logs. Report vulnerabilities privately."
+  - type: input
+    id: device
+    attributes:
+      label: Device model, Android version and firmware
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Proxy and Home Assistant versions
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Steps, expected result and actual result
+    validations:
+      required: true

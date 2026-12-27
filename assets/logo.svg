@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="512" height="512" role="img" aria-labelledby="title">
+  <title id="title">Android TV BLE Proxy</title>
+  <rect width="96" height="96" rx="22" fill="#08162E"/>
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#21E7D1" stroke-width="6" d="M21 18H75Q84 18 84 27V60Q84 69 75 69H21Q12 69 12 60V27Q12 18 21 18Z M48 69V78M33 78H63"/>
+    <path stroke="#FFFFFF" stroke-width="5" d="M31 28A23 23 0 0 0 31 59M38 35A13 13 0 0 0 38 52M58 35A13 13 0 0 1 58 52M65 28A23 23 0 0 1 65 59"/>
+  </g>
+  <circle cx="48" cy="43.5" r="6" fill="#FF862F"/>
+</svg>

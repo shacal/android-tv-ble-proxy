@@ -31,6 +31,8 @@ else if (command === 'shell pm list packages --user 0')
   result = state.broken ? '' : 'package:android\npackage:dev.bleproxy.other' + (state.installed ? '\npackage:dev.bleproxy' : '');
 else if (command === 'shell pm list features') result = 'feature:android.hardware.bluetooth_le';
 else if (command === 'shell settings get global bluetooth_on') result = state.bluetooth ?? '1';
+else if (command === 'shell getprop persist.sys.standby.mode') result = state.standby ?? '0';
+else if (command === 'shell settings get global power_button_long_press') result = state.press ?? '0';
 else if (args[0] === 'install') {
   if (state.reject || args[1] !== (state.installed ? '-r' : '-R') || !args[2].endsWith('/ble-proxy.apk'))
     result = 'Failure ' + key;
@@ -237,4 +239,23 @@ test('reject old builds and stop safely on failed opt-in', posix, t => {
   denied.run('active', 1);
   assert.equal(denied.read().mode, 'passive');
   assert(!denied.read().running);
+});
+
+test('check and status warn when the box can shut down instead of sleeping', posix, t => {
+  const proxy = { installed: true, paired: true, enabled: true, running: true };
+  const safe = fixture(t, proxy);
+  for (const action of ['check', 'status']) {
+    assert.match(safe.run(action), /Standby keeps the box on/);
+    assert.doesNotMatch(safe.run(action), /Warning/);
+  }
+  for (const standby of ['1', '']) {
+    const f = fixture(t, { ...proxy, standby });
+    assert.match(f.run('status'), /Warning: standby shuts the box down/);
+    assert.doesNotMatch(f.run('check'), /Standby keeps the box on/);
+  }
+  for (const press of ['null', '2', '3']) {
+    const f = fixture(t, { ...proxy, press });
+    assert.match(f.run('status'), /Warning: holding the power button/);
+    assert.deepEqual(mutations(f.read()), []);
+  }
 });

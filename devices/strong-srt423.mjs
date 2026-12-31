@@ -133,6 +133,19 @@ function device(serial) {
     requireThat(shell('settings', 'get', 'global', 'bluetooth_on') === '1', 'Bluetooth must be on.');
   }
 
+  // The firmware can shut down instead of sleeping, and shuts down when its property is
+  // missing. Neither an app nor ADB may write that property, so only report it.
+  function sleep() {
+    const standby = shell('getprop', 'persist.sys.standby.mode');
+    const press = shell('settings', 'get', 'global', 'power_button_long_press');
+    if (standby !== '0') console.log('Warning: standby shuts the box down, which stops the proxy. '
+      + 'In the energy saver settings on the box, set the standby mode to sleep.');
+    if (!['0', '1', '4', '5'].includes(press)) console.log('Warning: holding the power button offers to shut '
+      + 'the box down. To make it sleep instead, run: adb -s ' + serial
+      + ' shell settings put global power_button_long_press 0');
+    if (standby === '0') console.log('Standby keeps the box on.');
+  }
+
   function status() {
     const value = provider('status').toString();
     const pattern = /^enabled=(true|false) state=(stopped|listening|(?:retry_)?(?:waiting_network|checking_pairing|binding|listening)) subscribed=(true|false) sent=(\d{1,20}) lastElapsedMs=(\d{1,20}) nowElapsedMs=(\d{1,20})(?: mode=(active|passive) connectGranted=(true|false))?$/;
@@ -227,7 +240,7 @@ function device(serial) {
     await finish(true, true);
   }
 
-  return { inspect, bluetooth, status, change, grant, finish, install, firstInstall, setMode };
+  return { inspect, bluetooth, sleep, status, change, grant, finish, install, firstInstall, setMode };
 }
 
 async function main(args) {
@@ -240,6 +253,7 @@ async function main(args) {
   const installed = adb.inspect();
   if (action === 'check') {
     adb.bluetooth();
+    adb.sleep();
     if (installed) console.log(adb.status().text);
     return;
   }
@@ -254,7 +268,10 @@ async function main(args) {
   }
   requireThat(installed, 'Proxy is absent. Use install first.');
   const previous = adb.status();
-  if (action === 'status') return console.log(previous.text);
+  if (action === 'status') {
+    console.log(previous.text);
+    return adb.sleep();
+  }
   if (action === 'active' || action === 'passive') return adb.setMode(action, previous);
   if (action === 'disable') {
     adb.change(false);

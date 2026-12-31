@@ -97,6 +97,19 @@ Expect `enabled=true state=listening subscribed=true`. Run the same command agai
 
 After setup disconnect a wireless session with `adb disconnect "$SERIAL"` or unplug USB. Disable debugging on the box when finished. The proxy does not require ADB to run. Reauthorize and set SERIAL again for maintenance.
 
+## Keep the box on in standby
+
+The proxy runs while the box sleeps. It stops when the box shuts down, and starts again after the next boot. An app cannot prevent a shutdown or change the standby mode. `check` and `status` read two settings and warn about them without changing them:
+
+- **Standby mode:** the firmware property `persist.sys.standby.mode` must be `0` (sleep). With `1`, or without a value, standby shuts the box down. Look for the standby mode in the energy saver settings on the box. ADB cannot change it. Check again after a factory reset or firmware update.
+- **Holding the power button:** by default this offers to shut the box down. To make it sleep instead, run the command below. To undo it, use `settings delete global power_button_long_press`.
+
+```sh
+adb -s "$SERIAL" shell settings put global power_button_long_press 0
+```
+
+Power off in Android's power menu still shuts the box down.
+
 ## Optional active GATT
 
 Stay in passive mode if advertisements provide the readings you need. **Active mode gives the holder of the ESPHome key permission to read and write nearby eligible Bluetooth devices.** It also forwards a wider range of advertisements. Use it only with a trusted Home Assistant installation, on a private network and around peripherals you are authorized to operate. There is no per-device allowlist or read-only switch. Integrations can initiate writes automatically, including clock synchronization.
